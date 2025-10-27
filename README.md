@@ -7,8 +7,15 @@
 ![Flask](https://img.shields.io/badge/Flask-2.3+-red.svg)
 ![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-4-orange.svg)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![GitHub stars](https://img.shields.io/github/stars/Pragadees15/raspberry-pi-security-camera?style=social)
+![GitHub forks](https://img.shields.io/github/forks/Pragadees15/raspberry-pi-security-camera?style=social)
+![GitHub issues](https://img.shields.io/github/issues/Pragadees15/raspberry-pi-security-camera)
+![GitHub last commit](https://img.shields.io/github/last-commit/Pragadees15/raspberry-pi-security-camera)
 
 **Motion-activated security camera system optimized for Raspberry Pi 4 with web interface and email notifications**
+
+[![Demo](https://img.shields.io/badge/Demo-Live%20Stream-blue)](http://your-pi-ip:5000)
+[![Documentation](https://img.shields.io/badge/Docs-README-green)](https://github.com/Pragadees15/raspberry-pi-security-camera#readme)
 
 [Features](#-features) • [Installation](#-installation) • [Configuration](#-configuration) • [Usage](#-usage) • [API](#-api) • [Contributing](#-contributing)
 
@@ -72,7 +79,7 @@
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/raspberry-pi-security-camera.git
+   git clone https://github.com/Pragadees15/raspberry-pi-security-camera.git
    cd raspberry-pi-security-camera
    ```
 
@@ -334,6 +341,10 @@ ls /dev/video*
 
 # Test camera with OpenCV
 python -c "import cv2; cap = cv2.VideoCapture(0); print('Camera working:', cap.isOpened())"
+
+# For Pi Camera Module specifically
+sudo raspi-config
+# Navigate to: Interface Options > Camera > Enable
 ```
 
 #### Permission Errors
@@ -341,18 +352,61 @@ python -c "import cv2; cap = cv2.VideoCapture(0); print('Camera working:', cap.i
 # Add user to video group
 sudo usermod -a -G video $USER
 # Logout and login again
+
+# Alternative: run with sudo (not recommended for production)
+sudo python security_camera.py
 ```
 
 #### High CPU Usage
 - Reduce resolution: `"resolution": [320, 240]`
 - Lower FPS: `"fps": 10`
 - Increase motion threshold: `"motion_threshold": 8000`
+- Enable GPU memory split: `sudo raspi-config` → Advanced Options → Memory Split → 128
 
 #### Email Not Working
 - Verify SMTP credentials
 - Check firewall settings
 - Use app passwords for Gmail
 - Test SMTP connection manually
+- Check if 2FA is enabled (requires app password)
+
+#### Web Interface Not Loading
+```bash
+# Check if port is in use
+sudo netstat -tulpn | grep :5000
+
+# Check firewall settings
+sudo ufw status
+sudo ufw allow 5000
+
+# Try different port in config.json
+"web_port": 8080
+```
+
+#### Motion Detection Too Sensitive/Not Sensitive Enough
+- **Too sensitive**: Increase `motion_threshold` (try 7000-10000)
+- **Not sensitive enough**: Decrease `motion_threshold` (try 2000-4000)
+- Adjust `sensitivity` parameter (0.1-1.0)
+- Check lighting conditions
+
+#### Recording Issues
+- Ensure sufficient disk space: `df -h`
+- Check write permissions: `ls -la recordings/`
+- Verify camera is working: Test with `python -c "import cv2; cap = cv2.VideoCapture(0); ret, frame = cap.read(); print('Frame captured:', ret)"`
+
+### Getting Help
+
+If you're still experiencing issues:
+
+1. **Check existing issues**: Search the [Issues](https://github.com/Pragadees15/raspberry-pi-security-camera/issues) page
+2. **Create a new issue**: Provide detailed information about your setup
+3. **Include system info**:
+   ```bash
+   # Run this and include output in your issue
+   python -c "import platform; print('OS:', platform.platform()); print('Python:', platform.python_version())"
+   uname -a
+   cat /etc/os-release
+   ```
 
 ### Performance Optimization
 
@@ -409,37 +463,115 @@ ps aux | grep security_camera
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our contributing guidelines:
+We welcome contributions from the community! This project thrives on collaboration and we appreciate your help in making it better.
+
+### How to Contribute
+
+1. **⭐ Star the repository** if you find it useful
+2. **🐛 Report bugs** by opening an [issue](https://github.com/Pragadees15/raspberry-pi-security-camera/issues)
+3. **💡 Suggest features** by opening an [issue](https://github.com/Pragadees15/raspberry-pi-security-camera/issues) with the `enhancement` label
+4. **🔧 Submit pull requests** for bug fixes or new features
+
+### Development Workflow
 
 1. **Fork the repository**
-2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
-3. **Commit your changes**: `git commit -m 'Add amazing feature'`
-4. **Push to the branch**: `git push origin feature/amazing-feature`
-5. **Open a Pull Request**
+   ```bash
+   # Click the "Fork" button on GitHub, then clone your fork
+   git clone https://github.com/YOUR_USERNAME/raspberry-pi-security-camera.git
+   cd raspberry-pi-security-camera
+   ```
+
+2. **Create a feature branch**
+   ```bash
+   git checkout -b feature/amazing-feature
+   # or for bug fixes: git checkout -b fix/bug-description
+   ```
+
+3. **Make your changes and test them**
+   ```bash
+   # Install dependencies
+   pip install -r requirements.txt
+   
+   # Test your changes
+   python security_camera.py
+   ```
+
+4. **Commit your changes**
+   ```bash
+   git add .
+   git commit -m "Add: amazing feature description"
+   ```
+
+5. **Push to your fork**
+   ```bash
+   git push origin feature/amazing-feature
+   ```
+
+6. **Open a Pull Request**
+   - Go to your fork on GitHub
+   - Click "New Pull Request"
+   - Fill out the PR template
+   - Link any related issues
 
 ### Development Setup
 
 ```bash
 # Clone your fork
-git clone https://github.com/yourusername/raspberry-pi-security-camera.git
+git clone https://github.com/YOUR_USERNAME/raspberry-pi-security-camera.git
+cd raspberry-pi-security-camera
 
-# Install development dependencies
-pip install -r requirements-dev.txt
+# Create virtual environment (recommended)
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-# Run tests
-python -m pytest tests/
+# Install dependencies
+pip install -r requirements.txt
 
-# Run linting
-flake8 security_camera.py
+# Run the application
+python security_camera.py
 ```
+
+### Code Style Guidelines
+
+- Follow PEP 8 Python style guidelines
+- Use meaningful variable and function names
+- Add comments for complex logic
+- Keep functions focused and small
+- Test your changes thoroughly
 
 ### Areas for Contribution
 
-- 🐛 **Bug Fixes**: Report and fix issues
-- ✨ **New Features**: Add functionality like cloud storage, AI detection
-- 📚 **Documentation**: Improve guides and examples
-- 🎨 **UI/UX**: Enhance web interface design
+- 🐛 **Bug Fixes**: Fix issues reported in the [Issues](https://github.com/Pragadees15/raspberry-pi-security-camera/issues) section
+- ✨ **New Features**: 
+  - Cloud storage integration (AWS S3, Google Drive)
+  - AI-powered object detection
+  - Multi-camera support
+  - Mobile app companion
+  - Advanced motion analytics
+- 📚 **Documentation**: Improve guides, add examples, fix typos
+- 🎨 **UI/UX**: Enhance web interface design and user experience
 - ⚡ **Performance**: Optimize for different hardware configurations
+- 🌐 **Internationalization**: Add support for multiple languages
+- 🔒 **Security**: Enhance security features and authentication
+
+### Pull Request Guidelines
+
+- Keep PRs focused and small
+- Include tests for new features
+- Update documentation as needed
+- Follow the existing code style
+- Provide clear descriptions of changes
+- Link to related issues
+
+### Reporting Issues
+
+When reporting issues, please include:
+- Raspberry Pi model and OS version
+- Python version
+- Camera type (USB/Pi Camera)
+- Steps to reproduce
+- Expected vs actual behavior
+- Screenshots if applicable
 
 ## 📄 License
 
