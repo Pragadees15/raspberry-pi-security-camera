@@ -6,17 +6,17 @@ opencv-python==4.8.1.78
 numpy==1.24.3
 
 # Web framework for the interface
-Flask==2.3.3
-Werkzeug==2.3.7
+Flask==3.1.3
+Werkzeug==3.1.9
 
 # Email functionality (built-in modules)
 # smtplib and email are built-in Python modules
 
 # Image processing and overlays
-Pillow==10.0.1
+Pillow==13.0.0
 
 # Additional utilities
-requests==2.31.0
+requests==2.33.0
 psutil==5.9.6
 
 # Optional: For better performance on Pi 4
